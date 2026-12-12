@@ -456,10 +456,13 @@
   .s3-edit { display: grid; place-items: center; height: 34px; padding: 0 16px; border-radius: 999px; font-size: 13px; color: rgb(255 255 255 / .8); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
 
   
-  .motion-ok #hero-title { visibility: hidden; }
-  .motion-ok [data-rv], .motion-ok [data-rv-hero], .motion-ok [data-rule] > :not(.rv-rule) { opacity: 0; }
+  .motion-ok #hero-title:not(.rv-done) { visibility: hidden; }
+  .motion-ok [data-rv]:not(.rv-done), .motion-ok [data-rv-hero]:not(.rv-done), .motion-ok [data-rule] > :not(.rv-rule):not(.rv-done) { opacity: 0; }
+  .motion-ok .rv-done { opacity: 1 !important; translate: none !important; }
+  .motion-ok [data-rv].rv-done, .motion-ok [data-rv-hero].rv-done, .motion-ok [data-rule] > .rv-done:not(.rv-rule) { transform: none !important; }
   [data-rule] { position: relative; }
   .rv-rule { position: absolute; left: 0; right: 0; top: -1px; height: 1px; transform-origin: 0 50%; transform: scaleX(0); }
+  .rv-rule.rv-done { transform: none !important; }
   .charm { display: none; }
   @media (hover: hover) and (pointer: fine) {
     #orb-stage { display: none !important; }
@@ -483,7 +486,7 @@
     #mobile-menu { transform: none; }
   }
 </style>
-<script>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.add('motion-ok')</script>
+<script>matchMedia('(prefers-reduced-motion: reduce)').matches||(document.documentElement.classList.add('motion-ok'),setTimeout(function(){window.ODM||document.documentElement.classList.remove('motion-ok')},4000))</script>
 </head>
 <body class="bg-milk text-ink font-sans text-[17px] leading-[1.6]">
 
@@ -1523,11 +1526,17 @@
 </script>
 <script>
   // Живі акценти: Anime.js — один оркестрований вхід hero; Motion — тихе проявлення розділів при прокрутці.
-  // Тільки transform і opacity; при prefers-reduced-motion нічого не ховається і не рухається.
+  // Кінцевий стан не довіряємо бібліотекам: після розрахункового часу елемент отримує .rv-done
+  // (opacity 1 !important перекриває будь-який «застряглий» ефект WAAPI, напр. в iOS WebKit).
   (() => {
     const root = document.documentElement;
     if (!root.classList.contains('motion-ok')) return;
-    const fail = () => root.classList.remove('motion-ok');
+    const settle = (els, ms) => setTimeout(() => {
+      for (const el of els) { el.classList.add('rv-done'); el.getAnimations?.().forEach((x) => x.cancel()); }
+    }, ms);
+    const allIn = () => {
+      root.querySelectorAll('[data-rv],[data-rv-hero],[data-rule] > *,#hero-title, #hero-title *').forEach((el) => el.classList.add('rv-done'));
+    };
     try {
       const { a, m } = window.ODM;
       const EASE = [0.23, 1, 0.32, 1];
@@ -1535,12 +1544,14 @@
       // ---------- Hero: Anime.js ----------
       const h1 = document.getElementById('hero-title');
       const { chars } = a.splitText(h1, { chars: true, words: false });
-      chars.forEach((c) => c.setAttribute('aria-hidden', 'true'));
-      h1.style.visibility = 'visible';
-      a.animate(chars, { opacity: [0, 1], translate: ['0 .42em', '0 0'], duration: 900, delay: a.stagger(42), ease: 'out(4)' });
-      const heroRest = [...document.querySelectorAll('[data-rv-hero]')];
-      heroRest.forEach((el, i) => {
-        a.animate(el, { opacity: [0, 1], translate: ['0 18px', '0 0'], duration: 850, delay: 380 + i * 90, ease: 'out(4)' });
+      h1.classList.add('rv-done');
+      const STEP = 42, DUR = 900;
+      a.animate(chars, { opacity: [0, 1], translate: ['0 .42em', '0 0'], duration: DUR, delay: a.stagger(STEP), ease: 'out(4)' });
+      settle(chars, DUR + STEP * chars.length + 120);
+      [...document.querySelectorAll('[data-rv-hero]')].forEach((el, i) => {
+        const delay = 380 + i * 90;
+        a.animate(el, { opacity: [0, 1], translate: ['0 18px', '0 0'], duration: 850, delay, ease: 'out(4)' });
+        settle([el], delay + 850 + 120);
       });
 
       // ---------- Лінії принципів: малюються зліва направо ----------
@@ -1560,22 +1571,26 @@
         batch = [];
         els.forEach((el, i) => {
           const d = i * 0.08;
-          const rule = el.matches('[data-rule]') ? el.querySelector('.rv-rule') : null;
-          if (rule) {
-            m.animate(rule, { transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 1, delay: d, ease: [0.77, 0, 0.175, 1] });
-            m.animate([...el.children].slice(1), { opacity: [0, 1], transform: ['translateY(14px)', 'none'] },
+          if (el.matches('[data-rule]')) {
+            const line = el.querySelector('.rv-rule');
+            const kids = [...el.children].slice(1);
+            m.animate(line, { transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 1, delay: d, ease: [0.77, 0, 0.175, 1] });
+            m.animate(kids, { opacity: [0, 1], transform: ['translateY(14px)', 'none'] },
               { duration: 0.8, delay: m.stagger(0.07, { startDelay: d + 0.25 }), ease: EASE });
+            settle([line, ...kids], (d + 1.2) * 1000 + 120);
             return;
           }
           m.animate(el, { opacity: [0, 1], transform: ['translateY(26px)', 'none'] }, { duration: 0.85, delay: d, ease: EASE });
+          settle([el], (d + 0.85) * 1000 + 120);
         });
       };
       m.inView('[data-rv],[data-rule]', (el) => {
         if (!batch.length) requestAnimationFrame(flush);
         batch.push(el);
-      }, { amount: 0.2 });
+      }, { amount: 0.15 });
     } catch (e) {
-      fail();
+      allIn();
+      root.classList.remove('motion-ok');
     }
   })();
 </script>
