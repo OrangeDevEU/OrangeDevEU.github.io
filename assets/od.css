@@ -422,6 +422,8 @@
 
   
   .motion-ok #hero-title:not(.rv-done) { visibility: hidden; }
+  
+  .touch-still #hero-title, .touch-still [data-rv-hero] { visibility: visible !important; opacity: 1 !important; translate: none !important; transform: none !important; }
   .motion-ok [data-rv]:not(.rv-done), .motion-ok [data-rv-hero]:not(.rv-done), .motion-ok [data-rule] > :not(.rv-rule):not(.rv-done) { opacity: 0; }
   .motion-ok .rv-done { opacity: 1 !important; translate: none !important; }
   .motion-ok [data-rv].rv-done, .motion-ok [data-rv-hero].rv-done, .motion-ok [data-rule] > .rv-done:not(.rv-rule) { transform: none !important; }

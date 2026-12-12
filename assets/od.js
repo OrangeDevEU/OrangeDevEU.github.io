@@ -114,7 +114,7 @@
     const { m } = window.ODM;
     const EASE = [0.23, 1, 0.32, 1];
     const heroEls = [...document.querySelectorAll('[data-rv-hero]')];
-    if (scrollY > 80) heroEls.forEach(finalize);
+    if (root.classList.contains('touch-still') || scrollY > 80) heroEls.forEach(finalize);
     else heroEls.forEach((el, i) => {
       const delay = 0.06 + i * 0.08;
       m.animate(el, { opacity: [0, 1], transform: ['translateY(18px)', 'none'] }, { duration: 0.85, delay, ease: EASE });
