@@ -34,10 +34,9 @@
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="../../../assets/od.css">
-<script>(function(){var d=document,r=d.documentElement,s=null;
-try{s=sessionStorage.getItem('od-ls');sessionStorage.removeItem('od-ls')}catch(e){}
-d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lang]');if(a)try{sessionStorage.setItem('od-ls','1')}catch(e){}},true);
-if(s||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+<script>(function(){var d=document,r=d.documentElement;
+try{sessionStorage.removeItem('od-ls')}catch(e){}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 r.classList.add('motion-ok');if(matchMedia('(hover: none), (pointer: coarse)').matches)r.classList.add('touch-still');setTimeout(function(){window.ODM||r.classList.remove('motion-ok')},4000)})()</script>
 </head>
 <body class="bg-milk text-ink font-sans text-[17px] leading-[1.6]">
