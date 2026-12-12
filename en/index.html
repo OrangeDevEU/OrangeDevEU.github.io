@@ -459,6 +459,8 @@
 
   
   .motion-ok #hero-title:not(.rv-done) { visibility: hidden; }
+  
+  .touch-still #hero-title, .touch-still [data-rv-hero] { visibility: visible !important; opacity: 1 !important; translate: none !important; transform: none !important; }
   .motion-ok [data-rv]:not(.rv-done), .motion-ok [data-rv-hero]:not(.rv-done), .motion-ok [data-rule] > :not(.rv-rule):not(.rv-done) { opacity: 0; }
   .motion-ok .rv-done { opacity: 1 !important; translate: none !important; }
   .motion-ok [data-rv].rv-done, .motion-ok [data-rv-hero].rv-done, .motion-ok [data-rule] > .rv-done:not(.rv-rule) { transform: none !important; }
@@ -557,7 +559,7 @@
 try{s=sessionStorage.getItem('od-ls');sessionStorage.removeItem('od-ls')}catch(e){}
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lang]');if(a)try{sessionStorage.setItem('od-ls','1')}catch(e){}},true);
 if(s||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-r.classList.add('motion-ok');setTimeout(function(){window.ODM||r.classList.remove('motion-ok')},4000)})()</script>
+r.classList.add('motion-ok');if(matchMedia('(hover: none), (pointer: coarse)').matches)r.classList.add('touch-still');setTimeout(function(){window.ODM||r.classList.remove('motion-ok')},4000)})()</script>
 </head>
 <body class="bg-milk text-ink font-sans text-[17px] leading-[1.6]">
 
@@ -1611,18 +1613,25 @@ r.classList.add('motion-ok');setTimeout(function(){window.ODM||r.classList.remov
 
       // ---------- Hero: Anime.js ----------
       const h1 = document.getElementById('hero-title');
+      const heroEls = [...document.querySelectorAll('[data-rv-hero]')];
+      // Тачскрини (телефони, планшети) і сторінка, відкрита вже прокрученою, — hero без вступу:
+      // букви не розбиваються на шари, текст стоїть на місці з першого кадру.
+      if (root.classList.contains('touch-still') || scrollY > 80) { h1.classList.add('rv-done'); heroEls.forEach(finalize); }
+      else {
+      const original = h1.innerHTML;
       const { chars } = a.splitText(h1, { chars: true, words: false });
       h1.classList.add('rv-done');
-      // Сторінку відкрито вже прокрученою (перезавантаження, відновлення позиції) — hero без вступу.
-      if (scrollY > 80) { chars.forEach(finalize); document.querySelectorAll('[data-rv-hero]').forEach(finalize); }
-      else {
       const STEP = 42, DUR = 900;
+      const lettersEnd = DUR + STEP * chars.length + 160;
       a.animate(chars, { opacity: [0, 1], translate: ['0 .42em', '0 0'], duration: DUR, delay: a.stagger(STEP), ease: 'out(4)' });
-      settle(chars, DUR + STEP * chars.length + 120);
-      [...document.querySelectorAll('[data-rv-hero]')].forEach((el, i) => {
+      settle(chars, lettersEnd - 40);
+      // Після вступу повертаємо заголовок до звичайного тексту: жодних шарів по буквах і inline-стилів.
+      setTimeout(() => { h1.innerHTML = original; }, lettersEnd + 300);
+      heroEls.forEach((el, i) => {
         const delay = 380 + i * 90;
         a.animate(el, { opacity: [0, 1], translate: ['0 18px', '0 0'], duration: 850, delay, ease: 'out(4)' });
         settle([el], delay + 850 + 120);
+        setTimeout(() => { el.style.removeProperty('opacity'); el.style.removeProperty('translate'); }, delay + 850 + 600);
       });
       }
 
