@@ -460,7 +460,13 @@
   
   .motion-ok #hero-title:not(.rv-done) { visibility: hidden; }
   
-  .touch-still #hero-title, .touch-still [data-rv-hero] { visibility: visible !important; opacity: 1 !important; translate: none !important; transform: none !important; }
+  html.motion-ok.touch-still #hero-title, html.motion-ok.touch-still [data-rv-hero] { visibility: visible; opacity: 1; translate: none; transform: none; }
+  .motion-ok.touch-still:not(.t-done) #hero-title,
+  .motion-ok.touch-still:not(.t-done) [data-rv-hero] {
+    animation: od-rise 600ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    animation-delay: calc(60ms + var(--i, 0) * 70ms);
+  }
+  @keyframes od-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
   .motion-ok [data-rv]:not(.rv-done), .motion-ok [data-rv-hero]:not(.rv-done), .motion-ok [data-rule] > :not(.rv-rule):not(.rv-done) { opacity: 0; }
   .motion-ok .rv-done { opacity: 1 !important; translate: none !important; }
   .motion-ok [data-rv].rv-done, .motion-ok [data-rv-hero].rv-done, .motion-ok [data-rule] > .rv-done:not(.rv-rule) { transform: none !important; }
@@ -631,8 +637,8 @@ r.classList.add('motion-ok');if(matchMedia('(hover: none), (pointer: coarse)').m
   <div class="mx-auto max-w-page px-5 sm:px-8 flex flex-col items-center text-center">
     <div class="relative z-10 flex flex-col items-center">
       <h1 id="hero-title" class="font-display font-semibold text-[64px] sm:text-[104px] lg:text-[128px] leading-[0.95] tracking-[-0.04em]" data-i18n="t11"><span style="color:var(--enamel)">Orange</span>Dev</h1>
-      <p class="subhead mt-5 sm:mt-7 max-w-[44ch] text-ink/80" data-rv-hero data-i18n="t12">We’re a&nbsp;team of developers building solutions for business. We&nbsp;create web platforms, Telegram bots and AI&nbsp;solutions end to&nbsp;end: from the first spec to&nbsp;release and&nbsp;support.</p>
-      <div class="mt-8 flex flex-col gap-3 w-full sm:hidden" data-rv-hero>
+      <p class="subhead mt-5 sm:mt-7 max-w-[44ch] text-ink/80" data-rv-hero style="--i:1" data-i18n="t12">We’re a&nbsp;team of developers building solutions for business. We&nbsp;create web platforms, Telegram bots and AI&nbsp;solutions end to&nbsp;end: from the first spec to&nbsp;release and&nbsp;support.</p>
+      <div class="mt-8 flex flex-col gap-3 w-full sm:hidden" data-rv-hero style="--i:2">
         <a href="https://t.me/OrangeDev_Team" target="_blank" rel="noopener" class="btn-enamel inline-flex items-center justify-center h-12 px-7 rounded-full font-medium text-[16px]" data-i18n="t13">Discuss a project on&nbsp;Telegram</a>
         <a href="#cases" class="btn-glass inline-flex items-center justify-center h-12 px-7 rounded-full text-[16px]" data-i18n="t14">See our work</a>
       </div>
@@ -699,15 +705,15 @@ r.classList.add('motion-ok');if(matchMedia('(hover: none), (pointer: coarse)').m
 
     <div class="mx-auto max-w-page px-5 sm:px-8 mt-12 sm:mt-16">
     <ul class="porcelain rounded-[28px] sm:rounded-[36px] grid lg:grid-cols-3 overflow-hidden">
-      <li class="p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-ink/10" data-rv-hero>
+      <li class="p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-ink/10" data-rv-hero style="--i:3">
         <h2 class="font-display font-semibold text-[22px] sm:text-[26px] tracking-[-0.022em]" data-i18n="ab3">More sales</h2>
         <p class="mt-3 text-ink/75" data-i18n="ab4">We shorten the path to purchase: a&nbsp;fast website, a&nbsp;catalogue and payments right inside Telegram, fewer steps to&nbsp;checkout.</p>
       </li>
-      <li class="p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-ink/10" data-rv-hero>
+      <li class="p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-ink/10" data-rv-hero style="--i:4">
         <h2 class="font-display font-semibold text-[22px] sm:text-[26px] tracking-[-0.022em]" data-i18n="ab5">More customers</h2>
         <p class="mt-3 text-ink/75" data-i18n="ab6">We open new channels where people find you and can reach you easily: a&nbsp;website, a&nbsp;bot, an&nbsp;AI&nbsp;assistant that answers around the clock.</p>
       </li>
-      <li class="p-6 sm:p-10" data-rv-hero>
+      <li class="p-6 sm:p-10" data-rv-hero style="--i:5">
         <h2 class="font-display font-semibold text-[22px] sm:text-[26px] tracking-[-0.022em]" data-i18n="ab7">Better service</h2>
         <p class="mt-3 text-ink/75" data-i18n="ab8">We automate routine work and give your team better tools, so requests don’t get lost and customers hear back in minutes.</p>
       </li>
@@ -1615,7 +1621,11 @@ r.classList.add('motion-ok');if(matchMedia('(hover: none), (pointer: coarse)').m
       const heroEls = [...document.querySelectorAll('[data-rv-hero]')];
       // Тачскрини (телефони, планшети) і сторінка, відкрита вже прокрученою, — hero без вступу:
       // букви не розбиваються на шари, текст стоїть на місці з першого кадру.
-      if (root.classList.contains('touch-still') || scrollY > 80) { h1.classList.add('rv-done'); heroEls.forEach(finalize); }
+      if (root.classList.contains('touch-still')) {
+        // Тачскрини: вступ робить CSS (див. .touch-still), тут лише страховка — знімаємо анімацію повністю.
+        if (scrollY > 80) root.classList.add('t-done');
+        else setTimeout(() => root.classList.add('t-done'), 2500);
+      } else if (scrollY > 80) { h1.classList.add('rv-done'); heroEls.forEach(finalize); }
       else {
       const original = h1.innerHTML;
       const { chars } = a.splitText(h1, { chars: true, words: false });
