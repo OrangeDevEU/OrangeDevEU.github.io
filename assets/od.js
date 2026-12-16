@@ -115,9 +115,9 @@
     const EASE = [0.23, 1, 0.32, 1];
     const heroEls = [...document.querySelectorAll('[data-rv-hero]')];
     if (root.classList.contains('touch-still')) {
-      // Тачскрини: вступ робить CSS (.touch-still), тут лише страховка через 2,5 с.
+      // Тачскрини: вступ робить CSS (.touch-still), тут лише страховка через 4 с.
       if (scrollY > 80) root.classList.add('t-done');
-      else setTimeout(() => root.classList.add('t-done'), 2500);
+      else setTimeout(() => root.classList.add('t-done'), 4000);
     } else if (scrollY > 80) heroEls.forEach(finalize);
     else heroEls.forEach((el, i) => {
       const delay = 0.06 + i * 0.08;
