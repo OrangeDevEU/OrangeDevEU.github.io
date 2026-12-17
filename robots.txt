@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://orangedeveu.github.io/sitemap.xml
+Sitemap: https://orangedev.org/sitemap.xml
